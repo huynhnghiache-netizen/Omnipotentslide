@@ -643,6 +643,7 @@
   let selStage = 0;
   async function onSansClick() {
     if (selStage >= 2) return;
+    if (status === 'ok' && floTap()) return;                    // điện thoại: bấm vào SANS đã COMPLETED -> Flowey xuất hiện
     if (status === 'ok' || status === 'lost') return;           // đã COMPLETED hoặc LOST: không chơi lại được, chỉ nút reset mới mở lại
     const t = token;
     try {
@@ -1001,12 +1002,13 @@
     const st = $('stF'); if (fstatus === 'ok') { st.className = 'st ok'; st.textContent = 'COMPLETED'; st.style.display = 'block'; } else st.style.display = 'none';
   }
   floRefresh();
-  function floKey(e) {
-    if (e.key !== '4' || e.repeat || floOn || $('sel').style.display !== 'block' || selStage !== 0) return;
-    if (!flowReady()) return;                                  // chưa tải xong -> phím chưa có tác dụng
+  function floTap() {
+    if (floOn || $('sel').style.display !== 'block' || selStage !== 0) return false;
+    if (!flowReady()) return false;                            // chưa tải xong -> chưa có tác dụng
     floOn = true; try { sessionStorage.setItem('flo95.on', '1'); } catch (er) {}
-    floRefresh(); $('cFlo').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900 });
+    floRefresh(); $('cFlo').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900 }); return true;
   }
+  function floKey(e) { if (e.key !== '4' || e.repeat) return; floTap(); }
   addEventListener('keydown', floKey); addEventListener('message', (m) => { if (m.data && m.data.type === 'secret-key') floKey({ key: '4' }); });
   const FL = { hello: ['Howdy! I\'m [[p:FLOWEY]]. Flowey the Flower!', 'Answer right, and you may [[b:pick my flowers]]. Three questions!'], right: ['Huh?! You actually got it right...', ''], wrong: ['Hee hee hee... [[r:WRONG]]!', ''], end: ['Now get out of here. [[p:Scram]]!', ''] };
   const fsay = (k, t) => say(FL[k][0], t, FL[k][1]);
