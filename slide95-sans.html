@@ -62,6 +62,11 @@
   /* màn chọn nhân vật */
   #sel { position: absolute; inset: 0; display: none; }
   #sel .ttl { position: absolute; top: 28px; width: 100%; text-align: center; font: min(22px, calc(92vw / 27)) 'Press Start 2P', monospace; text-shadow: 4px 4px 0 #8a0016; }
+  #sel .ttl { pointer-events: none; } #ttlMini { pointer-events: auto; cursor: default; display: inline-block; padding: 8px 4px; }
+  #stage.flo { --bg1: #0d2d19; --bg2: #000; --line: #a8ffbf; --acc: #7dff9a; }
+  #stage.flo::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 170px 50px rgba(0, 60, 25, .6); z-index: 2; }
+  #floSpr, #floBig, #fHead { filter: grayscale(1) contrast(1.15); }
+  #cFlo { overflow: hidden; }
   #selRow { position: absolute; left: 0; right: 0; top: 130px; display: flex; justify-content: center; gap: 60px; pointer-events: none; }
   .chc { position: relative; width: 270px; height: 380px; border: 6px solid var(--line); background: rgba(0,0,0,.55); box-shadow: 0 0 0 4px #000, 0 0 28px rgba(255,255,255,.12); pointer-events: auto; }
   #selCard { cursor: pointer; }
@@ -215,8 +220,9 @@
   #papFx .bit { position: absolute; width: 10px; height: 10px; background: #ffcf4a; box-shadow: 0 0 0 2px #07030f; }
   #dhead.pap { display: none; }
   #fHead { position: absolute; left: 22px; top: 50%; width: 88px; height: 100px; margin-top: -50px; background: url(assets/flowey-talk.png?v=1) 0 0 / 176px 100px no-repeat; image-rendering: pixelated; display: none; }
-  #floPick { position: absolute; left: 430px; top: 150px; width: 780px; display: none; text-align: center; z-index: 20; }
-  #floPick .fl { display: inline-block; margin: 0 26px; cursor: pointer; transition: transform .15s; } #floPick .fl:hover { transform: scale(1.08); } #floPick .fl canvas { width: 144px; height: 144px; image-rendering: pixelated; display: block; } #floPick .fl.got { cursor: default; transform: none; animation: flup .6s ease-out; } #floPick .fl.got canvas { filter: drop-shadow(0 0 12px #ffe23a); }
+  #floPick { position: absolute; left: 470px; top: 140px; width: 780px; display: none; text-align: center; z-index: 20; }
+  #floPick .fl { display: inline-block; margin: 0 26px; cursor: pointer; transition: transform .15s; } #floPick .fl:hover { transform: scale(1.08); } #floPick .fl canvas { width: 200px; height: 200px; image-rendering: pixelated; display: block; } #floPick .fl.got { cursor: default; transform: none; animation: flup .6s ease-out; } #floPick .fl.got canvas { filter: drop-shadow(0 0 12px #ffe23a); }
+  #floPick .fl { position: relative; } #floPick .gt { position: absolute; left: 0; right: 0; top: -30px; font-size: 16px; text-align: center; }
   #floPick .cap { font-size: 14px; color: #ffe23a; margin-top: 22px; letter-spacing: 1px; } @keyframes flup { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-34px) scale(1.25); } 100% { transform: translateY(0) scale(1); } }
   #pHead { position: absolute; left: 24px; top: 50%; width: 72px; height: 91.6px; margin-top: -46px; background: url(assets/papyrus-faces.png?v=1) 0 0 / 144px auto no-repeat; image-rendering: pixelated; display: none; }
   #wsBox { position: absolute; left: 390px; right: 40px; top: 84px; bottom: 170px; display: none; flex-direction: column; align-items: center; justify-content: center; }
@@ -259,18 +265,18 @@
   <div id="hud"></div>
 
   <div id="sel">
-    <div class="ttl">CHOOSE ONE TO PLAY MINIGAME</div>
+    <div class="ttl">CHOOSE ONE TO PLAY <span id="ttlMini">MINIGAME</span></div>
     <div id="selRow">
       <div class="chc" id="cPap"><div class="spr" id="papSpr"></div><div class="nm">PAPYRUS</div><div class="st" id="stP"></div></div>
       <div class="chc" id="selCard"><div class="nm" id="selName">SANS</div><div class="st" id="stS"></div></div>
       <div class="chc" id="cGas"><img class="spr" id="gasSpr" src="assets/gaster.png" alt="Gaster" draggable="false"><div class="nm">GASTER</div><div class="st" id="stG"></div></div>
-      <div class="chc" id="cFlo" style="display:none"><canvas class="spr" id="floSpr" width="402" height="249" style="image-rendering:pixelated;position:absolute;left:6px;top:110px;width:246px;height:152px"></canvas><div class="nm">FLOWEY</div><div class="st" id="stF"></div></div>
+      <div class="chc" id="cFlo" style="display:none"><canvas class="spr" id="floSpr" width="402" height="249" style="image-rendering:pixelated;position:absolute;left:-128px;top:38px;width:520px;height:322px"></canvas><div class="nm">FLOWEY</div><div class="st" id="stF"></div></div>
     </div>
     <div id="status"></div>
     <div id="hint">CLICK SANS</div>
   </div>
 
-  <div id="floPick"></div><div id="floBigW" style="display:none;position:absolute;left:40px;top:230px"><canvas id="floBig" width="402" height="249" style="image-rendering:pixelated;width:340px;height:210px"></canvas></div>
+  <div id="floPick"></div><div id="floBigW" style="display:none;position:absolute;left:10px;top:190px"><canvas id="floBig" width="402" height="249" style="image-rendering:pixelated;width:470px;height:291px"></canvas></div>
   <img id="sans" src="assets/sans-shrug.png?v=4" alt="Sans" draggable="false">
   <div id="sansSp"></div>
 
@@ -630,7 +636,7 @@
     token++; typing = null; voiceStop(); hideDlg(); setX(false); hud(false); $('gust').style.opacity = 0; cancelAnimationFrame(wheelRaf); wheelStop(); setMusic(null);                    // màn chọn nhân vật: im lặng, chỉ có nhạc sau khi bấm vào Sans
     gasIdleStop(); $('sX').style.display = 'none'; papCleanup();
     candies = 0; gcandy = 0; pcandy = 0; save();                           // thoát ra phần chọn nhân vật: tổng kẹo của lượt chơi về 0 (trạng thái COMPLETED/LOST vẫn giữ)
-    stage.classList.remove('dark', 'gas'); $('gasCv').style.display = 'none'; $('gasBig').style.opacity = '1';
+    stage.classList.remove('dark', 'gas', 'flo'); $('gasCv').style.display = 'none'; $('gasBig').style.opacity = '1';
     showPanel('sel'); show('sel', 'sleep'); $('floBigW').style.display = 'none'; $('floPick').style.display = 'none'; $('fHead').style.display = 'none'; $('dhead').style.visibility = ''; floRefresh();
     setSpeaker('sans'); $('gasBig').style.display = 'none'; $('gasBig').classList.remove('van');
     [['stS', status], ['stG', gstatus], ['stP', pstatus]].forEach(([id, v]) => { const st = $(id); if (v === 'ok') { st.className = 'st ok'; st.textContent = 'COMPLETED'; st.style.display = 'block'; } else if (v === 'lost') { st.className = 'st lost'; st.textContent = 'LOST'; st.style.display = 'block'; } else st.style.display = 'none'; });
@@ -643,7 +649,6 @@
   let selStage = 0;
   async function onSansClick() {
     if (selStage >= 2) return;
-    if (status === 'ok' && floTap()) return;                    // điện thoại: bấm vào SANS đã COMPLETED -> Flowey xuất hiện
     if (status === 'ok' || status === 'lost') return;           // đã COMPLETED hoặc LOST: không chơi lại được, chỉ nút reset mới mở lại
     const t = token;
     try {
@@ -1009,24 +1014,27 @@
     floRefresh(); $('cFlo').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900 }); return true;
   }
   function floKey(e) { if (e.key !== '4' || e.repeat) return; floTap(); }
+  $('ttlMini').addEventListener('click', floTap);
   addEventListener('keydown', floKey); addEventListener('message', (m) => { if (m.data && m.data.type === 'secret-key') floKey({ key: '4' }); });
-  const FL = { hello: ['Howdy! I\'m [[p:FLOWEY]]. Flowey the Flower!', 'Answer right, and you may [[b:pick my flowers]]. Three questions!'], right: ['Huh?! You actually got it right...', ''], wrong: ['Hee hee hee... [[r:WRONG]]!', ''], end: ['Now get out of here. [[p:Scram]]!', ''] };
+  const FL = { hello: ['Howdy! I\'m [[p:FLOWEY]]. Each right answer grows a flower. Pick it for 0 to 2 candies!', ''], right: ['Huh?! You actually got it right...', ''], wrong: ['Hee hee hee... [[r:WRONG]]!', ''], end: ['Now get out of here. [[p:Scram]]!', ''] };
   const fsay = (k, t) => say(FL[k][0], t, FL[k][1]);
   const FLD = ['....rr..rr....', '...rppr.pprr..', '..rpppppppr...', '..rppYYYpppr..', '...pYYYYYpp...', '..rpYYYYYYpr..', '..rpYYYYYpr...', '...pppYYppr...', '..rrpppppr....', '.....GG.......', '.....GG..GG...', '..GG.GG.GG....', '...GGGGGG.....', '.....GG.......'];
   function drawFl(c, got) {
     const g = c.getContext('2d'), P = { r: got ? '#ff9ad0' : '#8a8a8a', p: got ? '#ffd0ea' : '#cfcfcf', Y: got ? '#ffe23a' : '#6a6a6a', G: got ? '#2fc24a' : '#4a4a4a' };
     g.clearRect(0, 0, 14, 14); FLD.forEach((r, y) => [...r].forEach((ch, x) => { if (P[ch]) { g.fillStyle = P[ch]; g.fillRect(x, y, 1, 1); } }));
   }
-  function floPickFlowers(t, n) {                              // người chơi tự "hái" n bông hoa (n = số câu trả lời đúng)
+  function floPickFlowers(t, n) {                              // n bông hoa (n = số câu đúng); mỗi bông hái: 10% được 0, 80% được 1, 10% được 2 viên kẹo, cộng ngay vào tổng
     return new Promise((res) => {
       const box = $('floPick'); box.innerHTML = ''; box.style.display = 'block'; let got = 0;
-      const cap = document.createElement('div'); cap.className = 'cap'; cap.textContent = 'PICK ' + n + ' FLOWER' + (n > 1 ? 'S' : '') + '!  (0 / ' + n + ')';
-      for (let i = 0; i < 3; i++) {
+      const cap = document.createElement('div'); cap.className = 'cap'; const upd = () => { cap.textContent = got >= n ? 'ALL PICKED!  TOTAL: ' + fcandy + ' CANDY' : 'PICK THE FLOWERS!  (' + got + ' / ' + n + ')   CANDY: ' + fcandy; }; upd();
+      for (let i = 0; i < n; i++) {
         const w = document.createElement('div'); w.className = 'fl'; const c = document.createElement('canvas'); c.width = 14; c.height = 14; drawFl(c, false); w.appendChild(c); box.appendChild(w);
         w.addEventListener('click', () => {
-          if (!alive(t) || w.classList.contains('got') || got >= n) return;
-          got++; w.classList.add('got'); drawFl(c, true); sfx(prizeBuf); cap.textContent = got >= n ? 'NICE FLOWERS!' : 'PICK ' + n + ' FLOWER' + (n > 1 ? 'S' : '') + '!  (' + got + ' / ' + n + ')';
-          if (got >= n) setTimeout(() => { box.style.display = 'none'; res(); }, 1100);
+          if (!alive(t) || w.classList.contains('got')) return;
+          const r = Math.random(), k = r < 0.1 ? 0 : r < 0.9 ? 1 : 2;
+          got++; fcandy += k; w.classList.add('got'); drawFl(c, true); sfx(k ? prizeBuf : nuhBuf);
+          const tag = document.createElement('div'); tag.className = 'gt'; tag.textContent = k ? '+' + k + ' CANDY' : '+0 ...'; tag.style.color = k === 2 ? '#ffe23a' : k ? '#fff' : '#888'; w.appendChild(tag);
+          upd(); if (got >= n) setTimeout(() => { box.style.display = 'none'; res(); }, 1400);
         });
       }
       box.appendChild(cap);
@@ -1035,21 +1043,21 @@
   async function floGame(t) {
     setSpeaker('sans'); speaker = 'flo'; $('dhead').style.visibility = 'hidden'; $('fHead').style.display = 'block'; dlg.querySelector('.who').textContent = 'FLOWEY'; setMusic('gas');
     await fadeOut(450); chk(t);
-    stage.classList.add('dark'); stage.classList.remove('gas');
+    stage.classList.add('flo'); stage.classList.remove('dark', 'gas');
     showPanel('qa'); $('qa').style.display = 'none';
     sp.style.display = 'none'; sans.style.display = 'none'; clearInterval(spTimer);
     $('floBigW').style.display = 'block'; setX(true); fcandy = 0; hud(false); await fadeIn(600); chk(t);
     await fsay('hello', t); chk(t); hideDlg();
     showPanel('qa'); setX(true);
-    const used = [];
+    const used = []; let fright = 0;
     for (let i = 1; i <= 3; i++) {
       const q = pickT(EASY, used); used.push(q.t);
       const r = await ask(q, false, t, 'QUESTION ' + i + ' / 3'); chk(t);
       await sleep(600); chk(t);
-      if (r.ok) fcandy++; else showWhy(r);
+      if (r.ok) fright++; else showWhy(r);
       await fsay(r.ok ? 'right' : 'wrong', t); hideDlg(); chk(t);
     }
-    if (fcandy > 0) { $('qa').style.display = 'none'; await floPickFlowers(t, fcandy); chk(t); }
+    if (fright > 0) { $('qa').style.display = 'none'; await floPickFlowers(t, fright); chk(t); }
     await fsay('end', t); hideDlg(); chk(t);
     fstatus = 'ok'; try { sessionStorage.setItem('flo95.status', 'ok'); } catch (e) {}
     await showSummary(t, fcandy ? 'FLOWERS PICKED' : 'BETTER LUCK NEXT TIME', fcandy ? 'ok' : 'lost', fcandy, true);
@@ -1294,7 +1302,7 @@
   // ===== nút =====
   $('bPrev').addEventListener('click', () => post('quiz-prev'));
   $('bNext').addEventListener('click', () => post('quiz-next'));
-  $('bReset').addEventListener('click', async () => { token++; status = null; candies = 0; gstatus = null; gcandy = 0; pstatus = null; pcandy = 0; save(); await fadeOut(300); await gotoSelect({ instant: true }); await fadeIn(400); });
+  $('bReset').addEventListener('click', async () => { token++; floOn = false; fstatus = null; try { sessionStorage.removeItem('flo95.on'); sessionStorage.removeItem('flo95.status'); } catch (e) {} status = null; candies = 0; gstatus = null; gcandy = 0; pstatus = null; pcandy = 0; save(); await fadeOut(300); await gotoSelect({ instant: true }); await fadeIn(400); });
   $('bX').addEventListener('click', async () => { token++; cancelAnimationFrame(wheelRaf); await fadeOut(300); await gotoSelect({ instant: true }); await fadeIn(400); });
 
   // Phím Backspace / Enter không có tác dụng ở slide này (tránh xung đột khi bấm nhầm)
