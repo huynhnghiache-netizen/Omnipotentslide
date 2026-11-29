@@ -766,6 +766,7 @@
     sfx(prizeBuf);                                             // quay trúng đáp án thật: phát tiếng level-up
     await sleep(500); chk(t);
     $('wCap').textContent = 'YOU GOT ' + got + (got > 1 ? ' CANDIES' : ' CANDY') + '!'; $('wCap').style.animation = 'none'; $('wCap').style.visibility = 'visible';
+    candies = got; save(); hud(true);                          // cập nhật bộ đếm kẹo ngay lúc hiện phần thưởng
     $('wX').style.display = 'flex';
     await new Promise((res) => { $('wX').onclick = (e) => { e.stopPropagation(); res(); }; });      // bấm X để đóng vòng quay
     chk(t); $('wX').style.display = 'none';
@@ -923,7 +924,7 @@
       }
     };
     openChest(idx, true); sfx(prizeBuf); gcandy = prizes[idx]; save(); hud(false);
-    $('bxInfo').innerHTML = 'YOU GOT <span style="color:var(--acc)">' + prizes[idx] + '</span> CANDY' + (prizes[idx] > 1 ? 'S' : '');
+    $('bxInfo').innerHTML = 'YOU GOT <span style="color:var(--acc)">' + prizes[idx] + '</span> ' + (prizes[idx] > 1 ? 'CANDIES' : 'CANDY');
     await sleep(1500); chk(t);
     for (let i = 0; i < boxes.length; i++) if (i !== idx) { openChest(i, false); sfx(okBuf); await sleep(280); chk(t); }
     await sleep(900); chk(t);
