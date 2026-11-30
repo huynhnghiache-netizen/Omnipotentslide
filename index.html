@@ -2350,7 +2350,7 @@
     // ----- Chuyển slide trong chế độ tim xanh -----
     // Chuyển tới slide kế (dir = +1: click, chém) hoặc slide trước (dir = -1: Backspace, tan)
     // ----- Slide 9.5 (Sans quiz): không có trong danh sách tim đỏ / tim xanh, chỉ xuất hiện khi bấm tiếp từ slide 9 ở chế độ tim xanh -----
-    const QUIZ_V = '20261130h';
+    const QUIZ_V = '20261130j';
     const quiz = { on: false };
     const quizEl = document.getElementById('quiz95');
     // Tải sẵn nhạc kết trong lúc người xem ở slide 9.5: vào slide 10 là chạy ngay (trình duyệt dùng lại bản đã tải)
@@ -2365,7 +2365,7 @@
     function prefetchQuiz() {
       if (quizWarm) return; quizWarm = true;
       const small = ['slide95-sans.html?embed&v=' + QUIZ_V, 'assets/papyrus.png', 'assets/papyrus-bw-anim.png', 'assets/papyrus-faces.png', 'assets/papyrus-head.png', 'assets/cauldron-px.png', 'assets/sans-head.png', 'assets/sans-shake.png?v=4', 'assets/sans-shrug.png?v=4', 'assets/sans-sleep.png?v=4', 'assets/gaster.png', 'assets/gaster-b.png',
-        'assets/sfx-correct.mp3', 'assets/flowey-idle.webp?v=2', 'assets/flowey-talk.png?v=1', 'assets/sfx-flowey-talk.mp3', 'assets/sfx-nuhuh.mp3', 'assets/sfx-prize.mp3', 'assets/sfx-rock.mp3', 'assets/sfx-sans-talk.mp3', 'assets/sfx-pap-nyeh.mp3', 'assets/sfx-pap-talk.mp3', 'assets/sfx-gaster-talk.mp3', 'assets/sfx-gaster-vanish.mp3', 'assets/sfx-wheel.mp3'];
+        'assets/sfx-correct.mp3', 'assets/flowey-idle2.png?v=1', 'assets/flowey-talk2.png?v=1', 'assets/sfx-flowey-talk.mp3', 'assets/sfx-nuhuh.mp3', 'assets/sfx-prize.mp3', 'assets/sfx-rock.mp3', 'assets/sfx-sans-talk.mp3', 'assets/sfx-pap-nyeh.mp3', 'assets/sfx-pap-talk.mp3', 'assets/sfx-gaster-talk.mp3', 'assets/sfx-gaster-vanish.mp3', 'assets/sfx-wheel.mp3'];
       // thứ tự theo lúc dùng: minigame (file nhỏ) -> nhạc chọn nhân vật -> nhạc 3 nhân vật -> nhạc kết (slide 10) cuối cùng; tải nối đuôi, ưu tiên thấp để không giành mạng với lúc đang trình chiếu
       const big = ['assets/music-sans-select.mp3', 'assets/music-papyrus.mp3', 'assets/music-gaster.mp3', 'assets/music-flowey.mp3', 'assets/music-megalovania.mp3', 'assets/music-waterflame.mp3?v=1'];
       (async () => {
@@ -3119,7 +3119,7 @@
       Object.values(START_IMG).forEach((p) => tasks.push(['Slide', img(p)]));
       ['anim-blank.png', 'watch.png', 'spear.png', 'blaster.png', 'sans-cut.png?v=4', 'sans-hurt.png?v=4', 'stage.jpg', 's3-tram.jpg', 's4-tram.jpg', 's5-kitchen.jpg', 's6-water.jpg', 's7-games.jpg', 's7-tv.jpg', 's8-past.jpg', 's8-present.jpg',
         'anim-brush.png', 'anim-pencil.png', 'icon-designer.png', 'icon-image.png', 'icon-presenter.png', 'icon-researcher.png'].forEach((f) => tasks.push(['Images', img('assets/' + f)]));
-      ['flowey-idle.webp?v=2', 'flowey-talk.png?v=1', 'sfx-flowey-talk.mp3', 'music-flowey.mp3?v=1'].forEach((f) => tasks.push(['Flowey', get('assets/' + f)]));
+      ['flowey-idle2.png?v=1', 'flowey-talk2.png?v=1', 'sfx-flowey-talk.mp3', 'music-flowey.mp3?v=1'].forEach((f) => tasks.push(['Flowey', get('assets/' + f)]));
       tasks.push(['Style', get('slides.css')], ['Effects', get('fx-post.js')]);
       AUD.list.forEach((a) => { if (a.preload !== 'none' && !a.loop) tasks.push(['Audio', () => sfxBoostLoad(a)]); });      // mọi tiếng hiệu ứng: tải + giải mã sẵn
       ['sfx-slash', 'sfx-knight', 'sfx-finish', 'sfx-start', 'sfx-blaster', 'sfx-hit'].forEach((f) => tasks.push(['Audio', get('assets/' + f + '.mp3')]));
@@ -3282,8 +3282,10 @@
       if (glitch.on) { glitchCv.width = innerWidth; glitchCv.height = innerHeight; }
     });
 
+    let _fr = 0;
     (function animate() {
       requestAnimationFrame(animate);
+      if (quiz.on && (++_fr % 3)) return;      // đang chơi minigame: nền WebGL chỉ vẽ ~20fps để nhường CPU/GPU cho minigame (đỡ giật)
       renderer.render(scene, camera);
       if (glitch.on) drawGlitch(performance.now());      // phải vẽ ngay sau render để còn lấy được ảnh WebGL
     })();

@@ -66,7 +66,7 @@
   #stage.flo { --bg1: #0d2d19; --bg2: #000; --line: #a8ffbf; --acc: #7dff9a; }
   #stage.flo::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 170px 50px rgba(0, 60, 25, .6); z-index: 2; }
   #floSpr, #floBig, #fHead { filter: grayscale(1) contrast(1.15); }
-  #cFlo { overflow: visible; } #floSpr { clip-path: inset(0 134px 0 128px); }
+  #cFlo { overflow: visible; }
   #selRow { position: absolute; left: 0; right: 0; top: 130px; display: flex; justify-content: center; gap: 60px; pointer-events: none; }
   .chc { position: relative; width: 270px; height: 380px; border: 6px solid var(--line); background: rgba(0,0,0,.55); box-shadow: 0 0 0 4px #000, 0 0 28px rgba(255,255,255,.12); pointer-events: auto; }
   #selCard { cursor: pointer; }
@@ -219,7 +219,7 @@
   #papFx canvas { position: absolute; image-rendering: pixelated; filter: drop-shadow(0 0 8px #fff); }
   #papFx .bit { position: absolute; width: 10px; height: 10px; background: #ffcf4a; box-shadow: 0 0 0 2px #07030f; }
   #dhead.pap { display: none; }
-  #fHead { position: absolute; left: 22px; top: 50%; width: 88px; height: 100px; margin-top: -50px; background: url(assets/flowey-talk.png?v=1) 0 0 / 176px 100px no-repeat; image-rendering: pixelated; display: none; }
+  #fHead { position: absolute; left: 22px; top: 50%; width: 88px; height: 100px; margin-top: -50px; background: url(assets/flowey-talk2.png?v=1) 0 0 / 176px 100px no-repeat; image-rendering: pixelated; display: none; }
   #floPick { position: absolute; left: 470px; top: 140px; width: 780px; display: none; text-align: center; z-index: 20; }
   #floPick .fl { display: inline-block; margin: 0 26px; cursor: pointer; transition: transform .15s; } #floPick .fl:hover { transform: scale(1.08); } #floPick .fl canvas { width: 200px; height: 200px; image-rendering: pixelated; display: block; } #floPick .fl.got { cursor: default; transform: none; animation: flup .6s ease-out; } #floPick .fl.got canvas { filter: drop-shadow(0 0 12px #ffe23a); }
   #floPick .fl { position: relative; } #floPick .gt { position: absolute; left: 0; right: 0; top: -30px; font-size: 16px; text-align: center; }
@@ -270,13 +270,13 @@
       <div class="chc" id="cPap"><div class="spr" id="papSpr"></div><div class="nm">PAPYRUS</div><div class="st" id="stP"></div></div>
       <div class="chc" id="selCard"><div class="nm" id="selName">SANS</div><div class="st" id="stS"></div></div>
       <div class="chc" id="cGas"><img class="spr" id="gasSpr" src="assets/gaster.png" alt="Gaster" draggable="false"><div class="nm">GASTER</div><div class="st" id="stG"></div></div>
-      <div class="chc" id="cFlo" style="display:none"><canvas class="spr" id="floSpr" width="402" height="249" style="image-rendering:pixelated;position:absolute;left:-128px;top:38px;width:520px;height:322px"></canvas><div class="nm">FLOWEY</div><div class="st" id="stF"></div></div>
+      <div class="chc" id="cFlo" style="display:none"><canvas class="spr" id="floSpr" width="260" height="270" style="image-rendering:pixelated;position:absolute;left:-1px;top:44px;width:260px;height:270px"></canvas><div class="nm">FLOWEY</div><div class="st" id="stF"></div></div>
     </div>
     <div id="status"></div>
     <div id="hint">CLICK SANS</div>
   </div>
 
-  <div id="floPick"></div><div id="floBigW" style="display:none;position:absolute;left:10px;top:190px"><canvas id="floBig" width="402" height="249" style="image-rendering:pixelated;width:470px;height:291px"></canvas></div>
+  <div id="floPick"></div><div id="floBigW" style="display:none;position:absolute;left:10px;top:130px"><canvas id="floBig" width="260" height="270" style="image-rendering:pixelated;width:338px;height:351px"></canvas></div>
   <img id="sans" src="assets/sans-shrug.png?v=4" alt="Sans" draggable="false">
   <div id="sansSp"></div>
 
@@ -1001,9 +1001,11 @@
   // ===== nhân vật bí mật: FLOWEY (thẻ tàng hình; chỉ hiện khi trang chính tải xong mọi thứ VÀ bấm phím 4) =====
   let fstatus = null, fcandy = 0, floOn = false;
   try { fstatus = sessionStorage.getItem('flo95.status') || null; floOn = sessionStorage.getItem('flo95.on') === '1'; } catch (e) {}
+  // giải mã sẵn các ảnh lớn (sheet Sans...) lúc rảnh để lần đầu hiện không bị đứng hình
+  setTimeout(() => ['assets/sans-sleep.png?v=4', 'assets/sans-shake.png?v=4', 'assets/sans-shrug.png', 'assets/sans-smug.png', 'assets/sans-hurt.png'].forEach((u, i) => setTimeout(() => { const im = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); }, i * 250)), 800);
   const floImg = new Image(); let floF = 0;
-  floImg.onload = () => { setInterval(() => { if (document.hidden) return; const big = $('floBigW').style.display !== 'none', card = floOn && $('sel').style.display === 'block'; if (!big && !card) return; floF = (floF + 1) % 20; (big ? ['floBig'] : ['floSpr']).forEach((id) => { const c = $(id), g = c.getContext('2d'); g.clearRect(0, 0, 402, 249); g.drawImage(floImg, (floF % 5) * 402, Math.floor(floF / 5) * 249, 402, 249, 0, 0, 402, 249); }); }, 90); };
-  floImg.src = 'assets/flowey-idle.webp?v=2';
+  floImg.onload = () => { setInterval(() => { if (document.hidden) return; const big = $('floBigW').style.display !== 'none', card = floOn && $('sel').style.display === 'block'; if (!big && !card) return; floF = (floF + 1) % 12; const c = $(big ? 'floBig' : 'floSpr'), g = c.getContext('2d'); g.clearRect(0, 0, 260, 270); g.drawImage(floImg, (floF % 4) * 260, Math.floor(floF / 4) * 270, 260, 270, 0, 0, 260, 270); }, 100); };
+  floImg.src = 'assets/flowey-idle2.png?v=1';
   let fhT = 0, fhF = 0;
   function floBlip() {
     fhF = fhF ? 0 : 1; $('fHead').style.backgroundPosition = fhF ? '-88px 0' : '0 0'; clearTimeout(fhT); fhT = setTimeout(() => { fhF = 0; $('fHead').style.backgroundPosition = '0 0'; }, 170);
