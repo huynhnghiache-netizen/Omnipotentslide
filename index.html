@@ -2349,7 +2349,7 @@
     // ----- Chuyển slide trong chế độ tim xanh -----
     // Chuyển tới slide kế (dir = +1: click, chém) hoặc slide trước (dir = -1: Backspace, tan)
     // ----- Slide 9.5 (Sans quiz): không có trong danh sách tim đỏ / tim xanh, chỉ xuất hiện khi bấm tiếp từ slide 9 ở chế độ tim xanh -----
-    const QUIZ_V = '20261129b';
+    const QUIZ_V = '20261130a';
     const quiz = { on: false };
     const quizEl = document.getElementById('quiz95');
     // Tải sẵn nhạc kết trong lúc người xem ở slide 9.5: vào slide 10 là chạy ngay (trình duyệt dùng lại bản đã tải)
@@ -2378,7 +2378,7 @@
       })();
     }
     function startQuiz() {
-      quiz.on = true;
+      quiz.on = true; quizEl.style.pointerEvents = 'auto';
       warmFinaleMusic();
       if (ANIM_SRC[soul.i]) hideAnim3Now();
       quizEl.src = 'slide95-sans.html?embed&v=' + QUIZ_V;      // đổi số này mỗi lần sửa slide 9.5 để điện thoại không dùng bản cũ trong cache
@@ -3094,6 +3094,7 @@
     window.addEventListener('click', (e) => {
       if (view === 'detail' && (GATED.has(currentIndex) || currentIndex === slideImages.length - 1)) { animGate(); return; }
       if (view !== 'soul' || e.target.closest('#soulBack') || e.target.closest('#soulGear')) return;
+      if (quiz.on && getComputedStyle(quizEl).display === 'none') quiz.on = false;     // tự sửa: cờ minigame còn bật nhưng khung đã ẩn thì click bị nuốt
       if (animGate()) return;
       soulStep(1, e.clientX);
     });
