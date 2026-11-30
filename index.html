@@ -1440,7 +1440,7 @@
     const START_IMG = { 3: 'slide4-s.webp?v=1118', 4: 'slide5-s.webp?v=1118', 5: 'slide6-s.webp?v=1118', 6: 'slide7-s.webp?v=1118', 7: 'slide8-s.webp?v=1118', 8: 'slide9-s.webp?v=1118' };   // khung ĐẦU của hoạt ảnh: ảnh tĩnh lúc vào slide khớp với khung đầu của iframe -> không bị giật khi hoạt ảnh bắt đầu
     const slidePath = (i) => (i === 2 || i === 9) ? BLANK_SLIDE : (START_IMG[i] || slideImages[i]);   // slide 2 và 10 (cảnh kết) bắt đầu từ nền đen
     const GATED = new Set([2]);                            // slide 2, 3: bắt đầu bằng màn đen, click để vẽ
-    let animState = null, animBusyAt = 0;                     // slide 2: 'loading' | 'wait' | 'busy' | 'done'
+    let animState = null, animBusyAt = 0, animLoadAt = 0;                     // slide 2: 'loading' | 'wait' | 'busy' | 'done'
     // Click / Enter trên slide 2 chưa vẽ xong: bắt đầu vẽ (hoặc bỏ qua cho xong ngay), chưa chuyển slide
     const lastPtr = { x: 0, y: 0, t: -1e9 };
     window.addEventListener('pointerdown', (e) => { lastPtr.x = e.clientX; lastPtr.y = e.clientY; lastPtr.t = performance.now(); }, true);
@@ -1451,6 +1451,7 @@
         return true;
       }
       const idx = view === 'soul' ? soul.i : currentIndex;
+      if (animState === 'loading' && performance.now() - animLoadAt > 5000) animState = null;      // hoạt ảnh không báo 'sẵn sàng' (mạng chậm / lỗi): đừng nuốt click mãi
       if (!GATED.has(idx) || animState === null || animState === 'done') return false;
       const w = anim3.contentWindow;
       if (animState === 'wait' && w) w.postMessage({ type: 'anim-start' }, '*');
@@ -1606,7 +1607,7 @@
       musicPause();                        // chỉ có nhạc Snowy ở màn chọn slide; vào slide rồi thì tắt để không chồng nhạc của slide
       currentIndex = i;
       if (ANIM_SRC[i]) {                   // slide 2, 3: mở bản động
-        animState = GATED.has(i) ? 'loading' : null; if (!GATED.has(i)) ambStart(i);      // slide có màn đen chờ click: âm thanh chỉ bắt đầu khi hình bắt đầu vẽ
+        animState = GATED.has(i) ? 'loading' : null; animLoadAt = performance.now(); if (!GATED.has(i)) ambStart(i);      // slide có màn đen chờ click: âm thanh chỉ bắt đầu khi hình bắt đầu vẽ
         if (!takePre(i)) anim3.src = ANIM_SRC[i];
         anim3.style.opacity = '1';
         anim3.style.display = 'block';
@@ -2040,7 +2041,7 @@
     // ----- Slide 3 có bản động (iframe) -----
     function showAnim3(i = 2) {
       if (!GATED.has(i)) ambStart(i);
-      animState = GATED.has(i) ? 'loading' : null;
+      animState = GATED.has(i) ? 'loading' : null; animLoadAt = performance.now();
       if (!takePre(i)) anim3.src = ANIM_SRC[i];
       anim3.style.display = 'block';
       anim3.style.opacity = '0';
@@ -2349,7 +2350,7 @@
     // ----- Chuyển slide trong chế độ tim xanh -----
     // Chuyển tới slide kế (dir = +1: click, chém) hoặc slide trước (dir = -1: Backspace, tan)
     // ----- Slide 9.5 (Sans quiz): không có trong danh sách tim đỏ / tim xanh, chỉ xuất hiện khi bấm tiếp từ slide 9 ở chế độ tim xanh -----
-    const QUIZ_V = '20261130g';
+    const QUIZ_V = '20261130h';
     const quiz = { on: false };
     const quizEl = document.getElementById('quiz95');
     // Tải sẵn nhạc kết trong lúc người xem ở slide 9.5: vào slide 10 là chạy ngay (trình duyệt dùng lại bản đã tải)
@@ -3093,6 +3094,8 @@
         if (ANIM_SRC[n]) showAnim3(n);
       } finally { view = 'soul'; }          // lỗi giữa chừng cũng không được kẹt ở 'busy' (kẹt thì click nào cũng không ăn)
     }
+    // Chốt an toàn: nếu 'busy' kéo dài bất thường (cảnh bị lỗi giữa chừng) thì trả về 'soul' để click không bị nuốt mãi
+    (function () { let since = 0; setInterval(() => { if (view === 'busy' && soul.on && soul.cur) { if (!since) since = performance.now(); else if (performance.now() - since > 20000) { view = 'soul'; since = 0; } } else since = 0; }, 1000); })();
     window.addEventListener('click', (e) => {
       if (view === 'detail' && (GATED.has(currentIndex) || currentIndex === slideImages.length - 1)) { animGate(); return; }
       if (view !== 'soul' || e.target.closest('#soulBack') || e.target.closest('#soulGear')) return;
