@@ -332,7 +332,7 @@
   }
   readSnd();
   const AC = window.AudioContext || window.webkitAudioContext;
-  let ctx = null, voiceG = null, selG = null, sfxG = null, nuhBuf = null, okBuf = null, wheelBuf = null, rockBuf = null, prizeBuf = null, talkBuf = null, selBuf = null, selSrc = null, gasTalkBuf = null, gasVanBuf = null, gasMusBuf = null, gasSrc = null, papTalkBuf = null, papNyehBuf = null, papMusBuf = null, papSrc = null, papG = null, gasG = null, musicWant = null, megaEl = null;
+  let ctx = null, voiceG = null, selG = null, sfxG = null, nuhBuf = null, okBuf = null, wheelBuf = null, rockBuf = null, prizeBuf = null, talkBuf = null, selBuf = null, selSrc = null, gasTalkBuf = null, gasVanBuf = null, gasMusBuf = null, gasSrc = null, papTalkBuf = null, papNyehBuf = null, papMusBuf = null, papSrc = null, papG = null, gasG = null, floMusBuf = null, floSrc = null, floG = null, musicWant = null, megaEl = null;
   const gv = () => (SND.on ? SND.vol / 100 : 0);
   const gm = () => (SND.on && SND.mon ? SND.vol / 100 * SND.mvol / 100 : 0);
   function applyVol() {
@@ -340,6 +340,7 @@
     if (sfxG) sfxG.gain.value = gv();
     if (selG) selG.gain.value = musicWant === 'select' ? gm() * 0.4 : 0;
     if (gasG) gasG.gain.value = musicWant === 'gas' ? gm() * 0.55 : 0;
+    if (floG) floG.gain.value = musicWant === 'flo' ? gm() * 0.5 : 0;
     if (papG) papG.gain.value = musicWant === 'pap' ? gm() * 0.5 : 0;
     if (megaEl) megaEl.volume = Math.max(0, Math.min(1, gm() * 0.4));
   }
@@ -347,7 +348,7 @@
   function initAudio() {
     if (ctx || !AC) return;
     try {
-      ctx = new AC(); voiceG = ctx.createGain(); voiceG.connect(ctx.destination); sfxG = ctx.createGain(); sfxG.connect(ctx.destination); selG = ctx.createGain(); selG.connect(ctx.destination); gasG = ctx.createGain(); gasG.connect(ctx.destination); papG = ctx.createGain(); papG.connect(ctx.destination); applyVol();
+      ctx = new AC(); voiceG = ctx.createGain(); voiceG.connect(ctx.destination); sfxG = ctx.createGain(); sfxG.connect(ctx.destination); selG = ctx.createGain(); selG.connect(ctx.destination); gasG = ctx.createGain(); gasG.connect(ctx.destination); papG = ctx.createGain(); papG.connect(ctx.destination); floG = ctx.createGain(); floG.connect(ctx.destination); applyVol();
       loadBuf('assets/sfx-nuhuh.mp3').then((b) => { nuhBuf = b; }).catch(() => {});
       loadBuf('assets/sfx-correct.mp3').then((b) => { okBuf = b; }).catch(() => {});
       loadBuf('assets/sfx-prize.mp3').then((b) => { prizeBuf = b; }).catch(() => {});
@@ -360,6 +361,7 @@
       loadBuf('assets/music-gaster.mp3?v=2').then((b) => { gasMusBuf = b; syncMusic(); }).catch(() => {});
       loadBuf('assets/sfx-pap-talk.mp3?v=2').then((b) => { papTalkBuf = b; }).catch(() => {});
       loadBuf('assets/sfx-pap-nyeh.mp3?v=2').then((b) => { papNyehBuf = b; }).catch(() => {});
+      loadBuf('assets/music-flowey.mp3?v=1').then((b) => { floMusBuf = b; syncMusic(); }).catch(() => {});
       loadBuf('assets/music-papyrus.mp3?v=2').then((b) => { papMusBuf = b; syncMusic(); }).catch(() => {});
       loadBuf('assets/music-sans-select.mp3').then((b) => { selBuf = b; syncMusic(); }).catch(() => {});
     } catch (e) { ctx = null; }
@@ -370,8 +372,14 @@
   function syncMusic() {
     if (!ctx) return;
     if (musicWant !== 'gas' && gasSrc) { try { gasSrc.stop(); } catch (e) {} gasSrc = null; }
+    if (musicWant !== 'flo' && floSrc) { try { floSrc.stop(); } catch (e) {} floSrc = null; }
     if (musicWant !== 'pap' && papSrc) { try { papSrc.stop(); } catch (e) {} papSrc = null; }
-    if (musicWant === 'pap') {
+    if (musicWant === 'flo') {
+      if (selSrc) { try { selSrc.stop(); } catch (e) {} selSrc = null; }
+      if (megaEl) { try { megaEl.pause(); } catch (e) {} }
+      if (floMusBuf && !floSrc) { floSrc = ctx.createBufferSource(); floSrc.buffer = floMusBuf; floSrc.loop = true; floSrc.connect(floG); floSrc.start(0); }
+      musicNow = 'flo';
+    } else if (musicWant === 'pap') {
       if (selSrc) { try { selSrc.stop(); } catch (e) {} selSrc = null; }
       if (megaEl) { try { megaEl.pause(); } catch (e) {} }
       if (papMusBuf && !papSrc) { papSrc = ctx.createBufferSource(); papSrc.buffer = papMusBuf; papSrc.loop = true; papSrc.connect(papG); papSrc.start(0); }
@@ -1042,7 +1050,7 @@
     });
   }
   async function floGame(t) {
-    setSpeaker('sans'); speaker = 'flo'; $('dhead').style.visibility = 'hidden'; $('fHead').style.display = 'block'; dlg.querySelector('.who').textContent = 'FLOWEY'; setMusic('gas');
+    setSpeaker('sans'); speaker = 'flo'; $('dhead').style.visibility = 'hidden'; $('fHead').style.display = 'block'; dlg.querySelector('.who').textContent = 'FLOWEY'; setMusic('flo');
     await fadeOut(450); chk(t);
     stage.classList.add('flo'); stage.classList.remove('dark', 'gas');
     showPanel('qa'); $('qa').style.display = 'none';
