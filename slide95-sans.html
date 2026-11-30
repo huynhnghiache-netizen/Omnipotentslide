@@ -358,12 +358,11 @@
       loadBuf('assets/sfx-flowey-talk.mp3').then((b) => { floTalkBuf = b; }).catch(() => {});
       loadBuf('assets/sfx-gaster-talk.mp3?v=2').then((b) => { gasTalkBuf = b; }).catch(() => {});
       loadBuf('assets/sfx-gaster-vanish.mp3?v=2').then((b) => { gasVanBuf = b; }).catch(() => {});
-      loadBuf('assets/music-gaster.mp3?v=2').then((b) => { gasMusBuf = b; syncMusic(); }).catch(() => {});
       loadBuf('assets/sfx-pap-talk.mp3?v=2').then((b) => { papTalkBuf = b; }).catch(() => {});
       loadBuf('assets/sfx-pap-nyeh.mp3?v=2').then((b) => { papNyehBuf = b; }).catch(() => {});
-      loadBuf('assets/music-flowey.mp3?v=1').then((b) => { floMusBuf = b; syncMusic(); }).catch(() => {});
-      loadBuf('assets/music-papyrus.mp3?v=2').then((b) => { papMusBuf = b; syncMusic(); }).catch(() => {});
-      loadBuf('assets/music-sans-select.mp3').then((b) => { selBuf = b; syncMusic(); }).catch(() => {});
+      // giải mã nhạc nối đuôi (mỗi file cách nhau 300ms) để lần bấm đầu tiên không bị đứng hình vì giải mã cả loạt cùng lúc
+      [['assets/music-sans-select.mp3', (b) => { selBuf = b; }], ['assets/music-papyrus.mp3?v=2', (b) => { papMusBuf = b; }], ['assets/music-gaster.mp3?v=2', (b) => { gasMusBuf = b; }], ['assets/music-flowey.mp3?v=1', (b) => { floMusBuf = b; }]]
+        .reduce((pr, [u, set]) => pr.then(() => loadBuf(u).then((b) => { set(b); syncMusic(); }).catch(() => {}).then(() => new Promise((r) => setTimeout(r, 300)))), new Promise((r) => setTimeout(r, 400)));
     } catch (e) { ctx = null; }
   }
   function unlock() { initAudio(); try { if (ctx && ctx.state === 'suspended') ctx.resume(); } catch (e) {} syncMusic(); }
@@ -1003,7 +1002,7 @@
   let fstatus = null, fcandy = 0, floOn = false;
   try { fstatus = sessionStorage.getItem('flo95.status') || null; floOn = sessionStorage.getItem('flo95.on') === '1'; } catch (e) {}
   const floImg = new Image(); let floF = 0;
-  floImg.onload = () => { setInterval(() => { if (!floOn && $('floBigW').style.display === 'none') return; floF = (floF + 1) % 20; ['floSpr', 'floBig'].forEach((id) => { const c = $(id), g = c.getContext('2d'); g.clearRect(0, 0, 402, 249); g.drawImage(floImg, (floF % 5) * 402, Math.floor(floF / 5) * 249, 402, 249, 0, 0, 402, 249); }); }, 90); };
+  floImg.onload = () => { setInterval(() => { if (document.hidden) return; const big = $('floBigW').style.display !== 'none', card = floOn && $('sel').style.display === 'block'; if (!big && !card) return; floF = (floF + 1) % 20; (big ? ['floBig'] : ['floSpr']).forEach((id) => { const c = $(id), g = c.getContext('2d'); g.clearRect(0, 0, 402, 249); g.drawImage(floImg, (floF % 5) * 402, Math.floor(floF / 5) * 249, 402, 249, 0, 0, 402, 249); }); }, 90); };
   floImg.src = 'assets/flowey-idle.webp?v=2';
   let fhT = 0, fhF = 0;
   function floBlip() {
