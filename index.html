@@ -2349,7 +2349,7 @@
     // ----- Chuyển slide trong chế độ tim xanh -----
     // Chuyển tới slide kế (dir = +1: click, chém) hoặc slide trước (dir = -1: Backspace, tan)
     // ----- Slide 9.5 (Sans quiz): không có trong danh sách tim đỏ / tim xanh, chỉ xuất hiện khi bấm tiếp từ slide 9 ở chế độ tim xanh -----
-    const QUIZ_V = '20261130b';
+    const QUIZ_V = '20261130c';
     const quiz = { on: false };
     const quizEl = document.getElementById('quiz95');
     // Tải sẵn nhạc kết trong lúc người xem ở slide 9.5: vào slide 10 là chạy ngay (trình duyệt dùng lại bản đã tải)
@@ -3083,13 +3083,15 @@
       const wasQuiz = quiz.on; if (wasQuiz) quizHide(0.3);
       if (n === soul.i) { if (wasQuiz && ANIM_SRC[n]) showAnim3(n); return; }
       view = 'busy';
-      if (ANIM_SRC[soul.i]) hideAnim3Now();
-      const cur = soul.cur, next = createSlide(slidePath(n), 0);
-      next.mesh.renderOrder = 0; cur.mesh.renderOrder = 1; scene.add(next.group);
-      await soulDissolve(cur);
-      next.mesh.renderOrder = 1; soul.cur = next; soul.i = n;
-      if (ANIM_SRC[n]) showAnim3(n);
-      view = 'soul';
+      quiz.on = false; quizEl.style.pointerEvents = 'auto';          // nhảy từ menu: luôn xoá cờ minigame cũ để click ở slide 9 vào được minigame
+      try {
+        if (ANIM_SRC[soul.i]) hideAnim3Now();
+        const cur = soul.cur, next = createSlide(slidePath(n), 0);
+        next.mesh.renderOrder = 0; cur.mesh.renderOrder = 1; scene.add(next.group);
+        await soulDissolve(cur);
+        next.mesh.renderOrder = 1; soul.cur = next; soul.i = n;
+        if (ANIM_SRC[n]) showAnim3(n);
+      } finally { view = 'soul'; }          // lỗi giữa chừng cũng không được kẹt ở 'busy' (kẹt thì click nào cũng không ăn)
     }
     window.addEventListener('click', (e) => {
       if (view === 'detail' && (GATED.has(currentIndex) || currentIndex === slideImages.length - 1)) { animGate(); return; }
