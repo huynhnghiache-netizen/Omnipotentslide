@@ -472,20 +472,21 @@
     draw(); spTimer = setInterval(draw, 1000 / d.fps);
     return w;
   }
+  const selCx = () => { const c = $('selCard'); return c && c.offsetWidth ? c.offsetLeft + c.offsetWidth / 2 : 640; };   // tâm thẻ Sans thật (đổi khi Flowey hiện thêm thẻ thứ 4)
   function placeSans(pos, model) {
     const p = SANS_POS[pos];
     if (model === 'shrug') {
       clearInterval(spTimer); sp.style.display = 'none';
       const ratio = 474 / 488; sans.style.height = p.h + 'px'; sans.style.top = p.top + 'px';
-      sans.style.left = (pos === 'sel' ? 640 - p.h * ratio / 2 : p.left + (300 - p.h * ratio) / 2 + 10) + 'px'; sans.style.display = 'block';
+      sans.style.left = (pos === 'sel' ? selCx() - p.h * ratio / 2 : p.left + (300 - p.h * ratio) / 2 + 10) + 'px'; sans.style.display = 'block';
       return;
     }
     sans.style.display = 'none';
     const name = model === 'sleep' ? 'sleep' : 'shake', d = SHEETS[name], w = d.fw * p.h / d.fh;
-    playSheet(name, p.h, pos === 'sel' ? 640 - w / 2 : p.left + (300 - w) / 2 + 10, p.top);
+    playSheet(name, p.h, pos === 'sel' ? selCx() - w / 2 : p.left + (300 - w) / 2 + 10, p.top);
   }
-  let curPos = 'sel';
-  function show(pos, model) { curPos = pos; placeSans(pos, model || 'normal'); }
+  let curPos = 'sel', curModel = 'normal';
+  function show(pos, model) { curPos = pos; curModel = model || 'normal'; placeSans(pos, model || 'normal'); }
 
   // ===== khung thoại (gõ chữ, bấm để tiếp) =====
   const dlg = $('dlg'), dtxt = $('dtxt');
@@ -1020,7 +1021,7 @@
     if (floOn || $('sel').style.display !== 'block' || selStage !== 0) return false;
     if (!flowReady()) return false;                            // chưa tải xong -> chưa có tác dụng
     floOn = true; try { sessionStorage.setItem('flo95.on', '1'); } catch (er) {}
-    floRefresh(); $('cFlo').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900 }); return true;
+    floRefresh(); try { if (curPos === 'sel') placeSans('sel', curModel); } catch (er) {} $('cFlo').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900 }); return true;
   }
   function floKey(e) { if (e.key !== '4' || e.repeat) return; floTap(); }
   $('ttlMini').addEventListener('click', floTap);
